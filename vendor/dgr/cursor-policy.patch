@@ -1,0 +1,65 @@
+--- a/bridge/Dgr.NativeBridge/src/ue5_bridge.cpp
++++ b/bridge/Dgr.NativeBridge/src/ue5_bridge.cpp
+@@ -1151,7 +1151,46 @@
+ 
+ // ── UGameViewportClient::Tick Detour (GameThread pump) ──────────────────────
+ 
++// Only affects this game's own cursor placement during a verified World lease.
++// The helper owns the enable event, so a disconnect or its exit restores manual play.
++static BOOL (WINAPI* physicalCursor)(int,int) = nullptr;
++static wchar_t cursorSession[128]{};
++static HANDLE cursorReady = nullptr;
++static std::atomic<unsigned> blockedMoves{0};
++static bool IsCompanionPlaying() {
++    HANDLE event = OpenEventW(SYNCHRONIZE, FALSE, cursorSession);
++    if (!event) return false;
++    bool requested = WaitForSingleObject(event,0)==WAIT_OBJECT_0;
++    CloseHandle(event);
++    return requested;
++}
++static BOOL WINAPI GameCursor(int x,int y) {
++    DWORD saved=GetLastError();
++    bool playing=IsCompanionPlaying();
++    SetLastError(saved);
++    if (!playing) return physicalCursor(x,y);
++    blockedMoves.fetch_add(1,std::memory_order_relaxed);
++    return TRUE;
++}
++static void InstallCursorPolicy() {
++    wchar_t ready[128]{};
++    swprintf_s(cursorSession,L"Local\\Cortico.Jiugui.Playing.%lu",GetCurrentProcessId());
++    swprintf_s(ready,L"Local\\Cortico.Jiugui.Ready.%lu",GetCurrentProcessId());
++    LPVOID target=reinterpret_cast<LPVOID>(GetProcAddress(GetModuleHandleW(L"user32.dll"),"SetCursorPos"));
++    if(!target || MH_CreateHook(target,reinterpret_cast<LPVOID>(&GameCursor),reinterpret_cast<LPVOID*>(&physicalCursor))!=MH_OK ||
++        MH_EnableHook(target)!=MH_OK) {
++        LogWarn("Jiugui pointer isolation unavailable");return;
++    }
++    cursorReady=CreateEventW(nullptr,TRUE,TRUE,ready);
++    if(cursorReady)LogInfo("Jiugui cursor isolation ready");
++}
++static void ReportCursorPolicy() {
++    const unsigned moved=blockedMoves.exchange(0,std::memory_order_relaxed);
++    if(moved)LogFmt(0,"[Jiugui] cursor placements suppressed=%u",moved);
++}
++
+ void __fastcall HookedGameViewportTick(void* self, float deltaTime) {
++    ReportCursorPolicy();
+     // Always execute the original UE 5.8 viewport tick first so world/UI state is current.
+     if (g_origViewportTick) {
+         g_origViewportTick(self, deltaTime);
+@@ -1326,6 +1365,7 @@
+         return false;
+     }
+ 
++    InstallCursorPolicy();
+     g_hooksInstalled.store(true, std::memory_order_release);
+     LogFmt(0, "Installed UGameViewportClient::Tick hook @ 0x%llX", static_cast<unsigned long long>(tickAddr));
+ 
+@@ -1358,6 +1398,7 @@
+     ClearManagedCallbacks();
+     if (g_hooksInstalled.exchange(false, std::memory_order_acq_rel)) {
+         g_processEventHooked.store(false, std::memory_order_release);
++        if(cursorReady){ CloseHandle(cursorReady);cursorReady=nullptr; }
+         MH_DisableHook(MH_ALL_HOOKS);
+         MH_Uninitialize();
+         LogInfo("UE 5.8 hooks removed");

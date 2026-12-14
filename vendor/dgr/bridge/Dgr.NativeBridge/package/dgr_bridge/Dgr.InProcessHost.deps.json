@@ -1,0 +1,56 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "Dgr.InProcessHost/0.8.0": {
+        "dependencies": {
+          "Dgr.Solver": "1.0.0",
+          "Dgr.Ue5Probe": "0.8.0"
+        },
+        "runtime": {
+          "Dgr.InProcessHost.dll": {}
+        }
+      },
+      "Dgr.Solver/1.0.0": {
+        "runtime": {
+          "Dgr.Solver.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Dgr.Ue5Probe/0.8.0": {
+        "dependencies": {
+          "Dgr.Solver": "1.0.0"
+        },
+        "runtime": {
+          "Dgr.Ue5Probe.dll": {
+            "assemblyVersion": "0.8.0.0",
+            "fileVersion": "0.8.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Dgr.InProcessHost/0.8.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Dgr.Solver/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Dgr.Ue5Probe/0.8.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

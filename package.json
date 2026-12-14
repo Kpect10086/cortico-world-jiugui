@@ -1,0 +1,76 @@
+{
+  "name": "cortico-world-jiugui",
+  "version": "0.2.8",
+  "type": "module",
+  "description": "酒鬼女神的酒诡。前后台连续接手，短文本选酒出牌、按需观察场景。",
+  "keywords": [
+    "cortico-world",
+    "cortico",
+    "jiugui",
+    "steam",
+    "cortico-extension"
+  ],
+  "license": "UNLICENSED",
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "packageManager": "pnpm@11.28.6",
+  "main": "./src/index.ts",
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "酒鬼女神的酒诡",
+    "icon": "assets/icon.svg",
+    "tags": [
+      "game",
+      "computer-use",
+      "external-setup",
+      "sensitive-data",
+      "high-cost",
+      "experimental"
+    ],
+    "describe": "describe.json",
+    "webUiClient": "dist/webui.js"
+  },
+  "files": [
+    "src",
+    "vendor/dgr",
+    "assets",
+    "bridge",
+    "dist",
+    "setup",
+    "tests",
+    "README.md",
+    "CHANGELOG.md",
+    "describe.json",
+    "tsconfig.json",
+    "pnpm-workspace.yaml"
+  ],
+  "scripts": {
+    "build:web": "node setup/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.13",
+    "@types/node": "^22.10.0",
+    "cortico": "0.2.20",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "esbuild": "^0.28.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kpect10086/cortico-world-jiugui.git"
+  },
+  "homepage": "https://github.com/Kpect10086/cortico-world-jiugui#readme",
+  "bugs": {
+    "url": "https://github.com/Kpect10086/cortico-world-jiugui/issues"
+  }
+}
